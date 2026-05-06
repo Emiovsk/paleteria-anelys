@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paletería Anely's · Pagar</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #F0185A;
+    --yellow: #FFD93D;
+    --cyan: #00C9B1;
+    --orange: #FF6B35;
+    --bg: #FFF5F8;
+    --dark: #1A0A10;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ---- BURBUJAS DECORATIVAS ---- */
+  .burbuja {
+    position: fixed;
+    border-radius: 50%;
+    opacity: 0.12;
+    pointer-events: none;
+    z-index: 0;
+    animation: flotar 6s ease-in-out infinite alternate;
+  }
+  .b1 { width: 260px; height: 260px; background: var(--pink); top: -60px; right: -60px; animation-delay: 0s; }
+  .b2 { width: 180px; height: 180px; background: var(--yellow); bottom: 80px; left: -50px; animation-delay: 1.5s; }
+  .b3 { width: 120px; height: 120px; background: var(--cyan); top: 40%; left: 10px; animation-delay: 3s; }
+  @keyframes flotar { from { transform: translateY(0); } to { transform: translateY(-20px); } }
+
+  /* ---- HEADER ---- */
+  .header {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 2.5rem 1.5rem 1rem;
+  }
+  .paleta-svg { display: block; margin: 0 auto 0.5rem; }
+  .titulo {
+    font-family: 'Pacifico', cursive;
+    font-size: 2.6rem;
+    color: var(--pink);
+    line-height: 1;
+    text-shadow: 3px 3px 0 #FFD93D;
+    animation: aparecer 0.6s ease both;
+  }
+  .subtitulo {
+    font-size: 1rem;
+    color: var(--orange);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    margin-top: 0.4rem;
+    animation: aparecer 0.8s ease both;
+  }
+  @keyframes aparecer { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+  
+
+  /* ---- TARJETA DE PAGO ---- */
+  .card-outer {
+    position: relative;
+    z-index: 1;
+    margin: 1rem 1.25rem 0;
+  }
+  .card {
+    background: #fff;
+    border-radius: 24px;
+    border: 2px solid #FFD93D;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--pink), var(--yellow), var(--cyan), var(--orange));
+  }
+  .card-titulo {
+    font-size: 1rem;
+    font-weight: 900;
+    color: var(--pink);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-titulo svg { flex-shrink: 0; }
+
+  .dato-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 0.7rem 0;
+    border-bottom: 1px dashed #FFD93D;
+  }
+  .dato-row:last-child { border-bottom: none; }
+  .dato-key {
+    font-size: 12px;
+    font-weight: 700;
+    color: #aaa;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    min-width: 70px;
+  }
+  .dato-val {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--dark);
+    text-align: right;
+    max-width: 65%;
+    line-height: 1.3;
+  }
+  .clabe-big {
+    font-family: 'Courier New', monospace;
+    font-size: 17px;
+    font-weight: 900;
+    color: var(--pink);
+    letter-spacing: 0.1em;
+    word-break: break-all;
+    text-align: right;
+  }
+
+  /* ---- BOTÓN COPIAR ---- */
+  .btn-copiar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 1.25rem;
+    background: var(--pink);
+    color: #fff;
+    border: none;
+    border-radius: 99px;
+    padding: 0.9rem;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 900;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: transform 0.15s, background 0.15s;
+    box-shadow: 0 4px 0 #9a0033;
+  }
+  .btn-copiar:active { transform: translateY(3px); box-shadow: 0 1px 0 #9a0033; }
+  .btn-copiar.ok { background: var(--cyan); box-shadow: 0 4px 0 #007a6a; }
+  .copiado-msg {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cyan);
+    margin-top: 0.5rem;
+    min-height: 18px;
+  }
+
+  /* ---- METODOS DE PAGO ---- */
+  .metodos {
+    position: relative;
+    z-index: 1;
+    margin: 1rem 1.25rem 0;
+    background: #fff;
+    border-radius: 20px;
+    border: 2px solid #FFB3CC;
+    padding: 1.25rem;
+  }
+  .metodos-titulo {
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--orange);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 1rem;
+  }
+  .metodo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .metodo-item {
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 0.6rem 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--dark);
+  }
+  .metodo-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ---- FOOTER ---- */
+  .footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 1.5rem 1.25rem 2.5rem;
+    margin-top: 1.25rem;
+  }
+  .footer-hecho {
+    font-size: 12px;
+    color: #ccc;
+    font-weight: 600;
+  }
+  .footer-paletas {
+    font-family: 'Pacifico', cursive;
+    font-size: 1.4rem;
+    color: var(--pink);
+    margin-top: 0.25rem;
+    opacity: 0.4;
+  }
+</style>
+</head>
+<body>
+
+<div class="burbuja b1"></div>
+<div class="burbuja b2"></div>
+<div class="burbuja b3"></div>
+
+<!-- HEADER -->
+<div class="header">
+  <svg class="paleta-svg" width="80" height="90" viewBox="0 0 80 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="40" cy="32" rx="30" ry="28" fill="#F0185A"/>
+    <ellipse cx="28" cy="30" rx="11" ry="9" fill="#FF6B9D" opacity="0.5"/>
+    <ellipse cx="50" cy="20" rx="8" ry="6" fill="#FFD93D" opacity="0.6"/>
+    <ellipse cx="44" cy="40" rx="6" ry="5" fill="#fff" opacity="0.2"/>
+    <rect x="36" y="58" width="8" height="28" rx="4" fill="#C8956A"/>
+    <rect x="36" y="58" width="8" height="8" rx="2" fill="#F0185A"/>
+  </svg>
+  <div class="titulo">Paletería Anely's</div>
+  <div class="subtitulo">Sabores que alegran el día 🍡</div>
+</div>
+
+
+
+<!-- TARJETA DE PAGO -->
+<div class="card-outer">
+  <div class="card">
+    <div class="card-titulo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F0185A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>
+      Datos para transferencia
+    </div>
+
+    <div class="dato-row">
+      <span class="dato-key">Nombre</span>
+      <span class="dato-val">Armando Rangel Mendoza</span>
+    </div>
+    <div class="dato-row">
+      <span class="dato-key">Banco</span>
+      <span class="dato-val">Nu México</span>
+    </div>
+    <div class="dato-row">
+      <span class="dato-key">CLABE</span>
+      <span class="clabe-big">6381 8001 0138 0896 44</span>
+    </div>
+
+    <button class="btn-copiar" id="btnCopiar" onclick="copiarClabe()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      Copiar CLABE
+    </button>
+    <div class="copiado-msg" id="msgCopiado"></div>
+  </div>
+</div>
+
+<!-- MÉTODOS DE PAGO -->
+<div class="metodos">
+  <div class="metodos-titulo">¿Cómo puedes pagar?</div>
+  <div class="metodo-grid">
+    <div class="metodo-item"><div class="metodo-dot" style="background:#9B5DE5"></div>BBVA</div>
+    <div class="metodo-item"><div class="metodo-dot" style="background:#F0185A"></div>Nu México</div>
+    <div class="metodo-item"><div class="metodo-dot" style="background:#FF6B35"></div>Banorte</div>
+    <div class="metodo-item"><div class="metodo-dot" style="background:#00C9B1"></div>SPEI</div>
+    <div class="metodo-item"><div class="metodo-dot" style="background:#FFD93D"></div>Santander</div>
+    <div class="metodo-item"><div class="metodo-dot" style="background:#3498db"></div>Cualquier banco</div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-hecho">Hecho con mucho sabor 🍦</div>
+  <div class="footer-paletas">Paletería Anely's</div>
+</div>
+
+<script>
+  function copiarClabe() {
+    navigator.clipboard.writeText('638180010138089644').then(() => {
+      const btn = document.getElementById('btnCopiar');
+      const msg = document.getElementById('msgCopiado');
+      btn.classList.add('ok');
+      btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> ¡CLABE copiada!';
+      msg.textContent = 'Pega la CLABE en tu app bancaria';
+      setTimeout(() => {
+        btn.classList.remove('ok');
+        btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar CLABE';
+        msg.textContent = '';
+      }, 3000);
+    });
+  }
+</script>
+</body>
+</html>
